@@ -1,4 +1,5 @@
-const API_URL = 'http://localhost:8000/api';
+// Replace the old localhost line with this:
+const API_URL = 'https://yournotes-app.onrender.com/api';
 
 export const login = async (email, password) => {
     const res = await fetch(`${API_URL}/auth/login`, {
