@@ -1,124 +1,138 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Notes | Community</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="./assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YourNotes — Community</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 <body>
-    <div class="app-layout">
-        <aside class="modern-sidebar">
-            <div class="sidebar-brand">
-                <i class="fa-solid fa-layer-group"></i>
-                <span>Your Notes</span>
+  <div class="app-layout">
+
+    <aside class="modern-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <span>YourNotes</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item">
+          <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+        <a href="community.html" class="nav-item active">
+          <i class="fa-solid fa-earth-americas"></i> Community
+        </a>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-header"><h3>Explore</h3></div>
+        <ul class="folder-list">
+          <li class="active"><i class="fa-solid fa-fire"></i> Trending Notes</li>
+          <li><i class="fa-regular fa-clock"></i> Recently Added</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <img src="https://ui-avatars.com/api/?name=User&background=f5a623&color=0e0f13&bold=true" alt="Avatar" class="avatar">
+          <span class="user-name">My Account</span>
+        </div>
+        <button id="logout-btn" class="logout-icon-btn" title="Logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <h2>Community Hub</h2>
+        <div class="search-bar">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Search public notes…" id="community-search">
+        </div>
+      </header>
+
+      <section class="notes-workspace">
+        <div class="community-header">
+          <h3>Public Notes from Everyone</h3>
+          <p>Explore ideas, summaries, and flashcards shared by the community.</p>
+        </div>
+
+        <div id="community-notes-container" class="modern-notes-grid">
+          <p style="color:var(--text-muted);font-size:14px;">Loading community notes…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { getCommunityNotes } from './api/api.js';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container   = document.getElementById('community-notes-container');
+      const logoutBtn   = document.getElementById('logout-btn');
+      const searchInput = document.getElementById('community-search');
+
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('token');
+        window.location.href = 'index.html';
+      });
+
+      let allNotes = [];
+
+      const renderCommunityNotes = (notes) => {
+        if (!notes.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <i class="fa-solid fa-inbox"></i>
+              <h3>Nothing here yet</h3>
+              <p>Be the first to share a note from your dashboard!</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = notes.map((n, i) => `
+          <div class="modern-note-card" style="animation-delay:${i * 0.05}s">
+            <h3>${n.title}</h3>
+            <p style="white-space:pre-wrap;">${n.content}</p>
+
+            ${n.summary ? `
+              <div class="ai-badge">
+                <strong><i class="fa-solid fa-robot"></i> AI Summary</strong>
+                ${n.summary}
+              </div>` : ''}
+
+            <div class="note-footer">
+              <div class="note-meta">
+                <span class="author-chip">
+                  <i class="fa-solid fa-circle-user"></i>
+                  ${n.user ? n.user.username : 'Anonymous'}
+                </span>
+                <span>·</span>
+                <span>${new Date(n.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+              </div>
+              <span class="badge-public">Public</span>
             </div>
-            
-            <nav class="sidebar-nav">
-                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
-                <a href="community.html" class="nav-item active"><i class="fa-solid fa-earth-americas"></i> Community</a>
-            </nav>
+          </div>
+        `).join('');
+      };
 
-            <div class="sidebar-section">
-                <div class="section-header">
-                    <h3>EXPLORE</h3>
-                </div>
-                <ul class="folder-list">
-                    <li class="active"><i class="fa-solid fa-fire"></i> Trending Notes</li>
-                    <li><i class="fa-regular fa-clock"></i> Recently Added</li>
-                </ul>
-            </div>
+      searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        renderCommunityNotes(allNotes.filter(n =>
+          n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)
+        ));
+      });
 
-            <div class="sidebar-footer">
-                <div class="user-profile">
-                    <img src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" alt="Avatar" class="avatar">
-                    <span class="user-name">My Account</span>
-                </div>
-                <button id="logout-btn" class="logout-icon-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button>
-            </div>
-        </aside>
-
-        <main class="main-content">
-            <header class="top-header">
-                <h2>Community Hub 🌍</h2>
-                <div class="search-bar">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Search public notes...">
-                </div>
-            </header>
-            
-            <section class="notes-workspace">
-                <div style="margin-bottom: 30px;">
-                    <h3 style="color: var(--text-dark); margin-bottom: 5px;">Public Notes from All Users</h3>
-                    <p style="color: var(--text-muted); font-size: 14px;">Explore ideas, summaries, and flashcards shared by the community.</p>
-                </div>
-                
-                <div id="community-notes-container" class="modern-notes-grid">
-                    <p style="color: var(--text-muted);">Loading community notes...</p>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <script type="module">
-        import { getCommunityNotes } from './api/api.js';
-        
-        document.addEventListener('DOMContentLoaded', async () => {
-            const container = document.getElementById('community-notes-container');
-            const logoutBtn = document.getElementById('logout-btn');
-
-            // Handle Logout from Community Page
-            logoutBtn.addEventListener('click', () => {
-                localStorage.removeItem('token');
-                window.location.href = 'index.html';
-            });
-            
-            try {
-                const notes = await getCommunityNotes();
-                
-                if(notes.length === 0) {
-                    container.innerHTML = `
-                        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: var(--bg-surface); border-radius: 12px; border: 1px dashed var(--border);">
-                            <i class="fa-solid fa-inbox" style="font-size: 40px; color: var(--text-muted); margin-bottom: 15px;"></i>
-                            <h3 style="color: var(--text-dark); margin-bottom: 5px;">No public notes yet</h3>
-                            <p style="color: var(--text-muted);">Be the first to share one from your dashboard!</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                // Render notes using the modern CSS classes
-                container.innerHTML = notes.map(n => `
-                    <div class="modern-note-card">
-                        <h3 style="color: var(--primary);">${n.title}</h3>
-                        <p style="white-space: pre-wrap;">${n.content}</p>
-                        
-                        ${n.summary ? `
-                            <div class="ai-badge" style="margin-top: 15px;">
-                                <strong><i class="fa-solid fa-robot"></i> AI Summary Attached</strong>
-                            </div>
-                        ` : ''}
-
-                        <div class="note-footer">
-                            <div class="note-meta">
-                                <span style="font-weight: 500; color: var(--text-dark);">
-                                    <i class="fa-solid fa-circle-user"></i> ${n.user ? n.user.username : 'Unknown'}
-                                </span>
-                                <span>&bull;</span>
-                                <span>${new Date(n.createdAt).toLocaleDateString()}</span>
-                            </div>
-                            <span style="background: #eef2ff; color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;">
-                                PUBLIC
-                            </span>
-                        </div>
-                    </div>
-                `).join('');
-            } catch (error) {
-                container.innerHTML = '<p style="color: #ef4444; padding: 10px;">Failed to load community notes. Please check if backend is running.</p>';
-            }
-        });
-    </script>
+      try {
+        allNotes = await getCommunityNotes();
+        renderCommunityNotes(allNotes);
+      } catch {
+        container.innerHTML = `<p style="color:var(--red);font-size:14px;">Failed to load notes. Is the backend running?</p>`;
+      }
+    });
+  </script>
 </body>
 </html>
